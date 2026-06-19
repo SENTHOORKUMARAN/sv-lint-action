@@ -1,0 +1,33 @@
+name: "SV Lint Action"
+
+description: "Run Verilator lint on SystemVerilog files"
+
+inputs:
+  files:
+    description: "Space separated list of .sv files"
+    required: true
+
+  severity:
+    description: "Lint severity level"
+    required: false
+    default: "warning"
+
+outputs:
+  result:
+    description: "JSON lint results"
+
+runs:
+  using: "composite"
+
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+
+    - name: Run Linter
+      shell: bash
+      run: |
+        python ${{ github.action_path }}/lint.py \
+          "${{ inputs.files }}" \
+          > result.json
+
+        echo "result=$(cat result.json)" >> $GITHUB_OUTPUT
